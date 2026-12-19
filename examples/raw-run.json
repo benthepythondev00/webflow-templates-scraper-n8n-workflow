@@ -1,0 +1,50 @@
+[{
+  "source": "webflow-templates-scraper",
+  "kind": "templates",
+  "index": 1,
+  "title": "Portfolio Starter",
+  "url": "https://webflow.com/templates/html/portfolio-starter-website-template",
+  "description": "Portfolio StarterPortfolioFreeEcommerce functionality built in.CMS functionality functionality built in.Multiple layout variations built in.",
+  "input_url": "https://webflow.com/templates",
+  "source_url": "https://webflow.com/templates"
+},
+{
+  "source": "webflow-templates-scraper",
+  "kind": "templates",
+  "index": 2,
+  "title": "View details",
+  "url": "https://webflow.com/templates/html/halvie-website-template",
+  "description": "View detailsHalvie$169 USDSerevine StudioNovember 29, 202616918.07",
+  "input_url": "https://webflow.com/templates",
+  "source_url": "https://webflow.com/templates"
+},
+{
+  "source": "webflow-templates-scraper",
+  "kind": "templates",
+  "index": 3,
+  "title": "View details",
+  "url": "https://webflow.com/templates/html/kryon-website-template",
+  "description": "View detailsKryon$29 USDKitpro StudioNovember 29, 20262918.07",
+  "input_url": "https://webflow.com/templates",
+  "source_url": "https://webflow.com/templates"
+},
+{
+  "source": "webflow-templates-scraper",
+  "kind": "templates",
+  "index": 4,
+  "title": "View details",
+  "url": "https://webflow.com/templates/html/harvora-website-template",
+  "description": "View detailsHarvora$59 USDLioWebNovember 25, 20265917.93",
+  "input_url": "https://webflow.com/templates",
+  "source_url": "https://webflow.com/templates"
+},
+{
+  "source": "webflow-templates-scraper",
+  "kind": "templates",
+  "index": 5,
+  "title": "View details",
+  "url": "https://webflow.com/templates/html/second-unit-website-template",
+  "description": "View detailsSecond Unit$79 USDBaroc CreativeNovember 25, 20267918.04",
+  "input_url": "https://webflow.com/templates",
+  "source_url": "https://webflow.com/templates"
+}]

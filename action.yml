@@ -1,0 +1,105 @@
+name: Webflow Template Watch
+description: Run the Webflow Templates Scraper Apify Actor and report new, repriced or removed Webflow templates.
+author: benthepythondev
+branding:
+  icon: eye
+  color: purple
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  search_urls:
+    description: One Webflow template list, category or search URL per line, or comma-separated. Defaults to https://webflow.com/templates.
+    required: false
+    default: https://webflow.com/templates
+  max_results:
+    description: Maximum template rows the Actor returns per URL, 1 to 1000.
+    required: false
+    default: "10"
+  include_keywords:
+    description: Comma-separated keywords that must appear in the template name, designer, URL or description. Empty keeps all.
+    required: false
+    default: ""
+  exclude_keywords:
+    description: Comma-separated keywords that drop a template when matched. Empty keeps all.
+    required: false
+    default: ""
+  pricing:
+    description: Price filter applied after the Actor run, one of all, free or paid.
+    required: false
+    default: all
+  min_price:
+    description: Minimum listed price in USD. Set 0 for no lower bound.
+    required: false
+    default: "0"
+  max_price:
+    description: Maximum listed price in USD. Set 0 for no upper bound.
+    required: false
+    default: "0"
+  retention_days:
+    description: Days an unseen template stays in the snapshot before it may alert again, 0 to 3650.
+    required: false
+    default: "30"
+  state_file:
+    description: JSON file holding the previous template snapshot for change detection.
+    required: false
+    default: webflow-templates-state.json
+  output_path:
+    description: File path for the JSON array of change rows.
+    required: false
+    default: webflow-template-changes.json
+  csv_path:
+    description: File path for the flat CSV of change rows.
+    required: false
+    default: webflow-template-changes.csv
+  digest_path:
+    description: File path for the plain-text digest ready for Slack or email.
+    required: false
+    default: webflow-template-digest.txt
+outputs:
+  count:
+    description: Number of change rows written.
+    value: ${{ steps.run.outputs.count }}
+  new_count:
+    description: Number of new templates.
+    value: ${{ steps.run.outputs.new_count }}
+  price_changed_count:
+    description: Number of templates whose price changed.
+    value: ${{ steps.run.outputs.price_changed_count }}
+  removed_count:
+    description: Number of templates missing from a complete run.
+    value: ${{ steps.run.outputs.removed_count }}
+  digest:
+    description: Plain-text digest of the changes.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written change JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+  csv_path:
+    description: Path of the written change CSV file.
+    value: ${{ steps.run.outputs.csv_path }}
+  state_path:
+    description: Path of the snapshot state file.
+    value: ${{ steps.run.outputs.state_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        WEBFLOW_WATCH_SEARCH_URLS: ${{ inputs.search_urls }}
+        WEBFLOW_WATCH_MAX_RESULTS: ${{ inputs.max_results }}
+        WEBFLOW_WATCH_INCLUDE_KEYWORDS: ${{ inputs.include_keywords }}
+        WEBFLOW_WATCH_EXCLUDE_KEYWORDS: ${{ inputs.exclude_keywords }}
+        WEBFLOW_WATCH_PRICING: ${{ inputs.pricing }}
+        WEBFLOW_WATCH_MIN_PRICE: ${{ inputs.min_price }}
+        WEBFLOW_WATCH_MAX_PRICE: ${{ inputs.max_price }}
+        WEBFLOW_WATCH_RETENTION_DAYS: ${{ inputs.retention_days }}
+        WEBFLOW_WATCH_STATE_FILE: ${{ inputs.state_file }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_webflow_watch.py" \
+          --output "${{ inputs.output_path }}" \
+          --csv-output "${{ inputs.csv_path }}" \
+          --digest-output "${{ inputs.digest_path }}" \
+          --github-output "$GITHUB_OUTPUT"

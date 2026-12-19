@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.log
+/webflow-template-changes.json
+/webflow-template-changes.csv
+/webflow-template-digest.txt
+/webflow-templates-state.json
+node_modules/

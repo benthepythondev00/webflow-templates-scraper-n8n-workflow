@@ -1,0 +1,331 @@
+{
+  "name": "Watch Webflow template price changes and new listings with Slack and Google Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -820,
+        -520
+      ],
+      "parameters": {
+        "width": 600,
+        "height": 440,
+        "content": "## Webflow template price and new listing monitor for n8n\n\nRuns the [Webflow Templates Scraper](https://apify.com/benthepythondev/webflow-templates-scraper) Actor daily, normalizes each template row, extracts the price, designer and publish date shown in the listing text, then compares the run with the previous snapshot. It alerts you only when a template is new, changes price or disappears from a complete run, and sends a digest to Slack plus rows to Google Sheets.\n\n**Who it is for:** Webflow template designers and studios tracking competitor pricing, agency buyers watching new template releases, and n8n users who want a Webflow marketplace watch without writing a scraper.\n\n**How it works:** set the template URLs, result cap and filters below, attach an Apify token, run once to confirm rows, then activate the daily schedule. Snapshots live in n8n workflow static data for 30 days by default, so no database is needed.\n\n**Requirements:** an Apify API token in a Header Auth credential with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet ID placeholders before activating.\n\n**Cost:** Apify pay-per-event pricing. On 19 December 2026 the Free plan charged $0.00005 per run start and $0.002 per saved result ($2.00 per 1,000), and the Store page listed from $1.60 per 1,000 results on higher plans. Check the Actor page for current rates and keep `maxResults` small.\n\n**Data source terms:** Webflow's Acceptable Use Policy restricts automated page-scraping of the platform. Read the README section on terms before you activate this workflow."
+      }
+    },
+    {
+      "name": "Configure your watch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -520
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 330,
+        "content": "### 1. Configure your watch\nEdit **Set watch settings**. `searchUrls` accepts one Webflow template list, category or search URL per line (main list: `https://webflow.com/templates`). `maxResults` accepts 1 to 1000 per URL. `pricing` accepts `all`, `free` or `paid`. `minPrice` and `maxPrice` of 0 mean no bound. `includeKeywords` and `excludeKeywords` are comma-separated and match the template name, designer, URL and description. `retentionDays` sets how long an unseen template stays in the snapshot before it may alert again."
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        -520
+      ],
+      "parameters": {
+        "width": 360,
+        "height": 220,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. The full header is `Authorization: Bearer YOUR_APIFY_TOKEN`. Select it on **Run Webflow Templates Scraper**. Never paste a token into the JSON export."
+      }
+    },
+    {
+      "name": "How the snapshot diff works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -520
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 340,
+        "content": "### 3. Compare with the previous snapshot\nThe Code node drops the Actor `no_results` marker, derives a template key from the `/templates/html/` URL slug, fixes `View details` titles from the listing text and parses the `$169 USD` price, designer and publish date when they appear. It applies the local filters, then compares the rows with `webflowTemplatesSeen` in n8n workflow static data. Changes are `new`, `price_changed` (with previous price and percentage) and `removed`. Removal alerts are only sent when every requested URL returned rows and none hit `maxResults`, so a capped page never looks like a removed template. If nothing changed the Code node returns no items, so Slack and Google Sheets are skipped."
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        320
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 200,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set watch settings** and the Google Sheet ID on **Append to Google Sheets**. Set the tab name to `Webflow Template Changes` or change it on the node. The digest and the sheet receive the same change rows. Disable either node if you only need one. Template data comes from the Actor; link back to https://webflow.com/templates where you publish listing details, and follow Webflow's Acceptable Use Policy."
+      }
+    },
+    {
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -820,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set watch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -500,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "wf1a2b3c4d01",
+              "name": "searchUrls",
+              "value": "https://webflow.com/templates",
+              "type": "string"
+            },
+            {
+              "id": "wf1a2b3c4d02",
+              "name": "maxResults",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "wf1a2b3c4d03",
+              "name": "includeKeywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "wf1a2b3c4d04",
+              "name": "excludeKeywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "wf1a2b3c4d05",
+              "name": "pricing",
+              "value": "all",
+              "type": "string"
+            },
+            {
+              "id": "wf1a2b3c4d06",
+              "name": "minPrice",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "wf1a2b3c4d07",
+              "name": "maxPrice",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "wf1a2b3c4d08",
+              "name": "retentionDays",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "wf1a2b3c4d09",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Run Webflow Templates Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -180,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~webflow-templates-scraper/run-sync-get-dataset-items?timeout=300&format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify((s => { const urls = String(s.searchUrls || '').split(/[\\r\\n,]+/).map((u) => u.trim()).filter(Boolean).slice(0, 10); return { searchUrls: urls.length ? urls : ['https://webflow.com/templates'], maxResults: Math.max(1, Math.min(1000, Math.round(Number(s.maxResults) || 10))) }; })($json)) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "name": "Compare template snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        140,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set watch settings').first().json;\nconst input = $input.all().map((item) => item.json);\nconst rawInput = input.length === 1 && Array.isArray(input[0]) ? input[0] : input;\nconst now = new Date().toISOString();\nconst clean = (value) => value === null || value === undefined ? '' : String(value).replace(/\\s+/g, ' ').trim();\nconst splitList = (value, label, limit, itemLimit) => {\n  const parts = Array.isArray(value) ? value.map((v) => clean(v)) : String(value || '').split(/[,\\n;]+/).map((part) => clean(part));\n  const items = [];\n  for (const part of parts) {\n    if (!part) continue;\n    if (part.length > itemLimit) throw new Error(`each ${label} entry must be ${itemLimit} characters or fewer`);\n    if (!items.some((item) => item.toLowerCase() === part.toLowerCase())) items.push(part);\n  }\n  if (items.length > limit) throw new Error(`${label} accepts at most ${limit} entries per run`);\n  return items;\n};\nconst normalizeUrl = (value) => clean(value).toLowerCase().split(/[?#]/)[0].replace(/\\/+$/, '');\nconst rawMax = settings.maxResults;\nlet maxResults = 10;\nif (rawMax !== undefined && rawMax !== null && rawMax !== '') {\n  const parsed = Number(rawMax);\n  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1 || parsed > 1000) throw new Error('maxResults must be between 1 and 1000');\n  maxResults = parsed;\n}\nlet searchUrls = splitList(settings.searchUrls, 'searchUrls', 10, 500);\nif (!searchUrls.length) searchUrls = ['https://webflow.com/templates'];\nfor (const url of searchUrls) {\n  if (!/^https?:\\/\\//i.test(url)) throw new Error('each search url must start with http:// or https://');\n}\nconst pricing = clean(settings.pricing).toLowerCase() || 'all';\nif (!['all', 'free', 'paid'].includes(pricing)) throw new Error('pricing must be all, free or paid');\nconst minPriceRaw = settings.minPrice === undefined || settings.minPrice === null || settings.minPrice === '' ? 0 : Number(settings.minPrice);\nconst maxPriceRaw = settings.maxPrice === undefined || settings.maxPrice === null || settings.maxPrice === '' ? 0 : Number(settings.maxPrice);\nif (!Number.isFinite(minPriceRaw) || minPriceRaw < 0 || !Number.isFinite(maxPriceRaw) || maxPriceRaw < 0) throw new Error('minPrice and maxPrice must be zero or greater');\nif (minPriceRaw && maxPriceRaw && minPriceRaw > maxPriceRaw) throw new Error('minPrice cannot be greater than maxPrice');\nconst minPrice = minPriceRaw;\nconst maxPrice = maxPriceRaw;\nconst includeKeywords = splitList(settings.includeKeywords, 'includeKeywords', 20, 80);\nconst excludeKeywords = splitList(settings.excludeKeywords, 'excludeKeywords', 20, 80);\nconst rawDays = settings.retentionDays;\nlet retentionDays = 30;\nif (rawDays !== undefined && rawDays !== null && rawDays !== '') {\n  const parsed = Number(rawDays);\n  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > 3650) throw new Error('retentionDays must be between 0 and 3650');\n  retentionDays = parsed;\n}\nconst numberKey = (value) => Number.isInteger(Number(value)) ? String(Number(value)) : String(Number(value));\nconst watchKey = `urls:${[...new Set(searchUrls.map(normalizeUrl))].sort().join(',')}|limit:${maxResults}|pricing:${pricing}|min:${numberKey(minPrice)}|max:${numberKey(maxPrice)}|days:${retentionDays}|kw:${[...new Set(includeKeywords.map((k) => k.toLowerCase()))].sort().join(',')}|ex:${[...new Set(excludeKeywords.map((k) => k.toLowerCase()))].sort().join(',')}`;\nconst PRICE_RE = /\\$([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*USD/i;\nconst FREE_RE = /free(?=ecommerce|\\b)/i;\nconst DATE_RE = /(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(\\d{1,2}),\\s+(\\d{4})/i;\nconst DESIGNER_RE = /\\$[0-9][0-9,]*(?:\\.[0-9]+)?\\s*USD\\s*(.+?)\\s*(?=(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2},\\s+\\d{4})/i;\nconst MONTHS = {\n  january: '01', february: '02', march: '03', april: '04', may: '05', june: '06',\n  july: '07', august: '08', september: '09', october: '10', november: '11', december: '12',\n};\nconst NOISE_TITLES = ['', 'view details', 'details', 'preview', 'learn more', 'see details'];\nconst SNAPSHOT_FIELDS = ['template_key', 'slug', 'name', 'url', 'price_usd', 'is_free', 'designer', 'published_date', 'description', 'input_url', 'source_url', 'source', 'kind'];\nconst money = (value) => {\n  const number = Number(String(value).replace(/,/g, ''));\n  if (!Number.isFinite(number)) return null;\n  return Math.round(number * 100) / 100;\n};\nconst templateKeyOf = (row) => {\n  const url = clean(row.url);\n  const match = /\\/templates\\/html\\/([^/?#]+)/i.exec(url);\n  if (match) return match[1].trim().toLowerCase();\n  const path = url.split(/[?#]/)[0].replace(/\\/+$/, '').split('/').pop();\n  if (path) return path.trim().toLowerCase();\n  const title = clean(row.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n  return title || normalizeUrl(url).replace(/:/g, '').replace(/\\//g, '-');\n};\nconst humanizeSlug = (slug) => {\n  const base = clean(slug).toLowerCase().replace(/-website-template$/, '');\n  return base.split(/[-_]+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');\n};\nconst normalizeRow = (row) => {\n  const url = clean(row.url);\n  const title = clean(row.title);\n  const description = clean(row.description);\n  let price = null;\n  const priceMatch = PRICE_RE.exec(description) || PRICE_RE.exec(title);\n  if (priceMatch) price = money(priceMatch[1]);\n  else if (FREE_RE.test(description) || FREE_RE.test(title)) price = 0;\n  const isFree = price !== null && price === 0;\n  const designerMatch = DESIGNER_RE.exec(description);\n  const designer = designerMatch ? clean(designerMatch[1]) : '';\n  const dateMatch = DATE_RE.exec(description);\n  const publishedDate = dateMatch ? `${dateMatch[3]}-${MONTHS[dateMatch[1].toLowerCase()]}-${String(Number(dateMatch[2])).padStart(2, '0')}` : '';\n  const key = templateKeyOf(row);\n  if (!key) return null;\n  let name = '';\n  if (!NOISE_TITLES.includes(title.toLowerCase())) name = title;\n  else {\n    const text = description.replace(/^\\s*view details\\s*/i, '');\n    const cuts = [];\n    for (const pattern of [PRICE_RE, FREE_RE, DATE_RE]) {\n      const match = pattern.exec(text);\n      if (match) cuts.push(match.index);\n    }\n    const candidate = cuts.length ? clean(text.slice(0, Math.min(...cuts))) : clean(text);\n    if (candidate && candidate.length <= 120) name = candidate;\n    if (!name) name = humanizeSlug(key) || title;\n  }\n  return {\n    template_key: key,\n    slug: key,\n    name,\n    url,\n    price_usd: price,\n    is_free: isFree,\n    designer,\n    published_date: publishedDate,\n    description,\n    input_url: clean(row.input_url),\n    source_url: clean(row.source_url),\n    source: clean(row.source) || 'webflow-templates-scraper',\n    kind: clean(row.kind) || 'templates',\n    fetched_at: now,\n  };\n};\nconst validRows = rawInput.filter((row) => row && typeof row === 'object' && row.status !== 'no_results' && (clean(row.url) || clean(row.title)));\nconst templates = [];\nconst seen = new Set();\nfor (const row of validRows) {\n  const key = templateKeyOf(row);\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const template = normalizeRow(row);\n  if (template) templates.push(template);\n}\ntemplates.sort((a, b) => {\n  const left = a.name.toLowerCase();\n  const right = b.name.toLowerCase();\n  if (left < right) return -1;\n  if (left > right) return 1;\n  if (a.template_key < b.template_key) return -1;\n  if (a.template_key > b.template_key) return 1;\n  return 0;\n});\nconst matchesFilters = (template) => {\n  const haystack = [template.template_key, template.slug, template.name, template.url, template.description, template.designer, template.published_date].map(clean).join(' ').toLowerCase();\n  if (includeKeywords.length && !includeKeywords.some((token) => haystack.includes(token.toLowerCase()))) return false;\n  if (excludeKeywords.length && excludeKeywords.some((token) => haystack.includes(token.toLowerCase()))) return false;\n  const price = template.price_usd;\n  if (pricing === 'free' && price !== 0) return false;\n  if (pricing === 'paid' && (typeof price !== 'number' || price <= 0)) return false;\n  if (minPrice || maxPrice) {\n    if (typeof price !== 'number') return false;\n    if (minPrice && price < minPrice) return false;\n    if (maxPrice && price > maxPrice) return false;\n  }\n  return true;\n};\nconst filtered = templates.filter(matchesFilters);\nconst countsByUrl = {};\nfor (const row of validRows) {\n  const source = normalizeUrl(row.input_url) || normalizeUrl(row.source_url);\n  if (source) countsByUrl[source] = (countsByUrl[source] || 0) + 1;\n}\nlet complete = validRows.length > 0;\nfor (const url of searchUrls.map(normalizeUrl)) {\n  const count = countsByUrl[url] || 0;\n  if (count === 0 || count >= maxResults) complete = false;\n}\nconst rawKeys = new Set(validRows.map(templateKeyOf).filter(Boolean));\nconst staticData = $getWorkflowStaticData('global');\nconst scopes = staticData.webflowTemplatesSeen && typeof staticData.webflowTemplatesSeen === 'object' ? staticData.webflowTemplatesSeen : {};\nconst previous = scopes[watchKey] && typeof scopes[watchKey] === 'object' ? scopes[watchKey] : {};\nconst nextScope = JSON.parse(JSON.stringify(previous));\nconst fieldValue = (field, row) => {\n  const value = row ? row[field] : undefined;\n  if (value === null || value === undefined) return '';\n  if (typeof value === 'boolean') return value ? 'true' : 'false';\n  return String(value).trim();\n};\nconst snapshotOf = (row) => {\n  const snap = {};\n  for (const field of SNAPSHOT_FIELDS) snap[field] = row[field] === undefined ? null : row[field];\n  snap.first_seen = clean(row.first_seen) || clean(row.fetched_at);\n  snap.last_seen = clean(row.last_seen) || clean(row.fetched_at);\n  return snap;\n};\nconst changes = [];\nfor (const row of filtered) {\n  const key = row.template_key;\n  const fetched = clean(row.fetched_at) || now;\n  const prev = previous[key];\n  if (!prev || typeof prev !== 'object') {\n    changes.push({\n      ...row,\n      change_type: 'new',\n      changed_fields: '',\n      previous: {},\n      previous_price_usd: null,\n      price_change_pct: null,\n      first_seen: fetched,\n      last_seen: fetched,\n    });\n    nextScope[key] = snapshotOf({ ...row, first_seen: fetched, last_seen: fetched });\n    continue;\n  }\n  const changed = ['price_usd', 'is_free'].filter((field) => fieldValue(field, prev) !== fieldValue(field, row));\n  const firstSeen = clean(prev.first_seen) || fetched;\n  const snap = snapshotOf(row);\n  snap.first_seen = firstSeen;\n  snap.last_seen = fetched;\n  nextScope[key] = snap;\n  if (!changed.length) continue;\n  const prevPrice = prev.price_usd;\n  const currPrice = row.price_usd;\n  const numericPrice = typeof prevPrice === 'number' && typeof currPrice === 'number';\n  const pct = numericPrice && prevPrice !== 0 ? Math.round(((currPrice - prevPrice) / prevPrice) * 10000) / 100 : null;\n  const previousValues = {};\n  for (const field of changed) previousValues[field] = prev[field] === undefined ? null : prev[field];\n  changes.push({\n    ...row,\n    change_type: 'price_changed',\n    changed_fields: changed.join(', '),\n    previous: previousValues,\n    previous_price_usd: typeof prevPrice === 'number' ? prevPrice : null,\n    price_change_pct: pct,\n    first_seen: firstSeen,\n    last_seen: fetched,\n  });\n}\nif (validRows.length > 0 && complete) {\n  for (const key of Object.keys(previous)) {\n    if (rawKeys.has(key)) continue;\n    const prev = previous[key];\n    if (!prev || typeof prev !== 'object') continue;\n    const snap = snapshotOf(prev);\n    const change = {};\n    for (const field of SNAPSHOT_FIELDS) change[field] = snap[field] === undefined ? null : snap[field];\n    change.fetched_at = clean(snap.last_seen);\n    change.change_type = 'removed';\n    change.changed_fields = '';\n    change.previous = snap;\n    change.previous_price_usd = snap.price_usd;\n    change.price_change_pct = null;\n    change.first_seen = clean(prev.first_seen);\n    change.last_seen = clean(prev.last_seen);\n    changes.push(change);\n    delete nextScope[key];\n  }\n}\nif (retentionDays > 0) {\n  const cutoff = Date.parse(now) - retentionDays * 86400000;\n  if (Number.isFinite(cutoff)) {\n    for (const key of Object.keys(nextScope)) {\n      const snap = nextScope[key];\n      if (!snap || typeof snap !== 'object') continue;\n      const lastSeen = Date.parse(clean(snap.last_seen));\n      if (Number.isFinite(lastSeen) && lastSeen < cutoff) delete nextScope[key];\n    }\n  }\n}\nstaticData.webflowTemplatesSeen = scopes;\nscopes[watchKey] = nextScope;\nconst order = { new: 0, price_changed: 1, removed: 2 };\nchanges.sort((a, b) => {\n  const left = order[a.change_type] === undefined ? 9 : order[a.change_type];\n  const right = order[b.change_type] === undefined ? 9 : order[b.change_type];\n  if (left !== right) return left - right;\n  const leftName = clean(a.name).toLowerCase();\n  const rightName = clean(b.name).toLowerCase();\n  if (leftName < rightName) return -1;\n  if (leftName > rightName) return 1;\n  if (clean(a.template_key) < clean(b.template_key)) return -1;\n  if (clean(a.template_key) > clean(b.template_key)) return 1;\n  return 0;\n});\nif (!changes.length) return [];\nconst counts = { new: 0, price_changed: 0, removed: 0 };\nfor (const change of changes) if (counts[change.change_type] !== undefined) counts[change.change_type] += 1;\nconst labels = { new: ['new template', 'new templates'], price_changed: ['price change', 'price changes'], removed: ['removed', 'removed'] };\nconst parts = [];\nfor (const kind of ['new', 'price_changed', 'removed']) {\n  if (!counts[kind]) continue;\n  parts.push(`${counts[kind]} ${counts[kind] === 1 ? labels[kind][0] : labels[kind][1]}`);\n}\nconst subject = `Webflow templates update: ${parts.join(', ')}`;\nconst formatMoney = (value) => {\n  if (value === null || value === undefined || value === '') return '(no price)';\n  const number = Number(value);\n  return Number.isFinite(number) ? `$${number.toFixed(2)}` : '(no price)';\n};\nconst lines = [subject, ''];\nchanges.forEach((change, index) => {\n  const detail = [];\n  if (change.change_type === 'price_changed') {\n    let priceText = `${formatMoney(change.previous_price_usd)} -> ${formatMoney(change.price_usd)}`;\n    if (typeof change.price_change_pct === 'number') {\n      const sign = change.price_change_pct > 0 ? '+' : '';\n      priceText += ` (${sign}${change.price_change_pct.toFixed(1)}%)`;\n    }\n    detail.push(priceText);\n  } else {\n    detail.push(`price: ${formatMoney(change.price_usd)}`);\n  }\n  if (clean(change.designer)) detail.push(`designer: ${clean(change.designer)}`);\n  if (clean(change.published_date)) detail.push(`published: ${clean(change.published_date)}`);\n  const label = { new: 'new', price_changed: 'price changed', removed: 'removed' }[change.change_type] || change.change_type;\n  const name = clean(change.name) || clean(change.template_key) || 'Template';\n  lines.push(`${index + 1}. [${label}] ${name} - ${detail.join(' | ')}`);\n  if (clean(change.url)) lines.push(`   ${clean(change.url)}`);\n});\nlines.push('');\nlines.push('Data from the Webflow Templates Scraper Actor at run time; template prices and availability can change.');\nlines.push('Powered by https://apify.com/benthepythondev/webflow-templates-scraper');\nconst digest = lines.join('\\n');\nreturn [{\n  json: {\n    count: changes.length,\n    new_count: counts.new,\n    price_changed_count: counts.price_changed,\n    removed_count: counts.removed,\n    complete,\n    watch_key: watchKey,\n    max_results: maxResults,\n    subject,\n    digest,\n    slackWebhookUrl: settings.slackWebhookUrl,\n    changes,\n  },\n}];\n"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        -180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split change rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        560,
+        40
+      ],
+      "parameters": {
+        "fieldToSplitOut": "changes",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        40
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Webflow Template Changes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Set watch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set watch settings": {
+      "main": [
+        [
+          {
+            "node": "Run Webflow Templates Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Webflow Templates Scraper": {
+      "main": [
+        [
+          {
+            "node": "Compare template snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare template snapshot": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split change rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split change rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "webflow-template-monitor-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

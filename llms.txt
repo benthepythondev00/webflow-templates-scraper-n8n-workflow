@@ -1,0 +1,42 @@
+# Webflow Template Watch: Price and New Listing Monitor with n8n and GitHub Actions
+
+> Importable n8n workflow and GitHub Action that run the Webflow Templates Scraper Apify Actor, parse the listing price, designer and publish date, keep a 30-day snapshot, and report only new, repriced or removed templates to Slack and Google Sheets.
+
+## Key facts
+
+- Workflow file: `workflows/webflow-template-monitor.json`
+- Actor: https://apify.com/benthepythondev/webflow-templates-scraper
+- Business: apify, publisher benthepythondev
+- Purpose: monitor Webflow template marketplace listings for new templates, price changes and removed listings
+- Actor inputs: `searchUrls` (array of Webflow template list, category or search URLs) and `maxResults` (1 to 1000 per URL, default 10)
+- Change rows: change_type, template_key, slug, name, url, price_usd, previous_price_usd, price_change_pct, is_free, designer, published_date, description, input_url, source_url, first_seen, last_seen
+- Change types: new, price_changed, removed
+- Snapshot: template keys stored in n8n workflow static data `webflowTemplatesSeen` for 30 days by default, or a JSON state file with the GitHub Action
+- Removal safety: removals are reported only when every configured URL returned at least one row and fewer than `maxResults` rows
+- Deliveries: Slack incoming webhook, Google Sheets append, or JSON, CSV and digest files from the GitHub Action and CLI
+- Credentials: one Apify API token in a Header Auth credential. No Webflow login, cookie, Webflow API key, LLM key or database.
+- Price: Apify pay-per-event billing on the Actor page. On 19 December 2026 the Free plan charged $0.00005 per run start and $0.002 per saved result ($2.00 per 1,000); Bronze $0.0018, Silver $0.0017 and Gold $0.0016 per result; the Store page listed from $1.60 per 1,000 results.
+- Data source: public Webflow template marketplace pages at https://webflow.com/templates. Webflow's Acceptable Use Policy restricts automated page-scraping; Webflow's Terms of Service restrict copying and redistributing Webflow IP. The project is not affiliated with or endorsed by Webflow or Apify.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/README.md): setup, settings, output fields, cost, terms and FAQ
+- [webflow-template-monitor.json](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/workflows/webflow-template-monitor.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_webflow_watch.py](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/scripts/run_webflow_watch.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/examples/real-run.json): five normalized change rows from the live Actor on 19 December 2026
+- [raw-run.json](https://github.com/benthepythondev00/webflow-templates-scraper-n8n-workflow/blob/main/examples/raw-run.json): five raw Actor rows from the same run
+
+## Links
+
+- Webflow Templates Scraper Actor: https://apify.com/benthepythondev/webflow-templates-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- Apify pay-per-event docs: https://docs.apify.com/platform/actors/monetize/pay-per-event
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- n8n Schedule Trigger node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.scheduletrigger/
+- Webflow templates marketplace: https://webflow.com/templates
+- Webflow Acceptable Use Policy: https://webflow.com/legal/aup
+- Webflow Terms of Service: https://webflow.com/legal/terms
+- Webflow robots.txt: https://webflow.com/robots.txt
+- Webflow Template Licenses: https://webflow.com/templates/template-licenses
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions

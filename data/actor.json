@@ -1,0 +1,71 @@
+{
+  "actor": "benthepythondev/webflow-templates-scraper",
+  "actor_id": "CyNZs6qrTgUer35dJ",
+  "name": "webflow-templates-scraper",
+  "title": "Webflow Templates Scraper - Website Template Data",
+  "description": "Scrape Webflow template marketplace pages and extract template names, URLs, categories, prices and design metadata.",
+  "categories": [
+    "ECOMMERCE",
+    "MARKETING",
+    "BUSINESS"
+  ],
+  "store_url": "https://apify.com/benthepythondev/webflow-templates-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/webflow-templates-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/webflow-templates-scraper",
+  "pricing_model": "PAY_PER_EVENT",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "tiers_usd": {
+        "FREE": 5e-05,
+        "BRONZE": 4.5e-05,
+        "SILVER": 4.25e-05,
+        "GOLD": 4e-05
+      },
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.002,
+      "tiers_usd": {
+        "FREE": 0.002,
+        "BRONZE": 0.0018,
+        "SILVER": 0.0017,
+        "GOLD": 0.0016
+      },
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "input_schema": {
+    "properties": [
+      "maxResults",
+      "searchUrls"
+    ],
+    "search_urls": {
+      "default": [
+        "https://webflow.com/templates"
+      ],
+      "prefill": [
+        "https://webflow.com/templates"
+      ],
+      "editor": "stringList"
+    },
+    "max_results": {
+      "min": 1,
+      "max": 1000,
+      "default": 10
+    }
+  },
+  "stats": {
+    "total_runs": 134,
+    "total_users": 2,
+    "monthly_users": 0,
+    "review_count": 0,
+    "review_rating": 0
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~webflow-templates-scraper"
+}
